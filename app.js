@@ -13,7 +13,9 @@ app.use(express.json());
 app.use("/uploads", express.static("uploads"));
 connectDB();
 
-
+app.use("/",function(req,res){
+  res.send("backend is live now")
+})
 app.use("/v1/api/user", userRoute);
 
 
