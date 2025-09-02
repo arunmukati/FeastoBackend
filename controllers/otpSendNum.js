@@ -1,6 +1,7 @@
 const otpNumService = require("../Services/otpNumService");
 const otpmobilemodel = require("../models/otpNumModel");
 const User = require("../models/User");
+const otpNumModel = require("../models/otpNumModel");
 
 exports.sendNumOtp = async (req, res) => {
   try {
@@ -14,9 +15,9 @@ exports.sendNumOtp = async (req, res) => {
 
     //save db
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    const saveotp = new otpmobilemodel({
+    const saveotp = new otpNumModel({
       mobile: phonenumber.toString(),
-      otp: otp.toString,
+      otp: otp.toString(),
       expiresAt,
     });
     await saveotp.save();
@@ -46,11 +47,11 @@ exports.mobileverify = async (req, res) => {
     }
 
     //check ==> otp or number hai ya nhi
-    const otpRecored = await otpmobilemodel.findOne({
+    const otpRecored = await otpNumModel.findOne({
       mobile: phonenumber.toString(),
       otp: otp.toString(),
     });
-      
+
     if (!otpRecored) {
       return res.json({ message: "Invalid Otp" });
     }
