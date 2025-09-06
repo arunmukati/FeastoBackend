@@ -1,39 +1,92 @@
-import RestroHistory from "../models/restroHistoryModel.js";
+const RestroHistory = require("../models/restroHistoryModel");
+const restaurantModel = require("../models/restourentmodel");
 
-// CREATE a new restaurant history
-export const createHistory = async (req, res) => {
+// Helper to safely handle arrays
+const toArray = (field) => {
+  if (!field) return [];
+  return Array.isArray(field) ? field : field.split(",");
+};
+
+// Create History for a specific Restaurant
+const createHistory = async (req, res) => {
   try {
-    const { name, location } = req.body;
+    const { restaurantId } = req.params;
 
-    if (!name || !location) {
-      return res.status(400).json({ message: "Name and Location are required" });
+    // check restaurant exists
+    const restaurant = await restaurantModel.findById(restaurantId);
+    if (!restaurant) {
+      return res.status(404).json({ message: "Restaurant not found" });
     }
 
-    const newHistory = new RestroHistory(req.body);
-    await newHistory.save();
+    // Extract uploaded file URLs
+    const foodImages = req.files?.foodImages?.map((file) => file.path) || [];
+    const menuImages = req.files?.menuImages?.map((file) => file.path) || [];
 
-    res.status(201).json(newHistory);
-  } catch (error) {
-    res.status(500).json({ 
-      message: error.message 
+    // Create history entry
+    const history = new RestroHistory({
+      restaurant: restaurant._id,
+      name: restaurant.name,
+      location: restaurant.location?.address || req.body.location,
+      rating: restaurant.rating || 0,
+      costForTwo: req.body.costForTwo,
+      cuisines: toArray(req.body.cuisines),
+      timing: req.body.timing,
+      offers: toArray(req.body.offers),
+      foodImages,
+      menuImages,
+      facilities: toArray(req.body.facilities),
+      historyText: req.body.historyText || "",
     });
+
+    await history.save();
+
+    res.status(201).json({
+      message: "History created successfully",
+      history,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
-// get all histories
-export const getAllHistories = async (req, res) => {
+// (Other functions remain unchanged)
+const getAllHistories = async (req, res) => {
   try {
-    const histories = await RestroHistory.find();
+    const histories = await RestroHistory.find().populate(
+      "restaurant",
+      "name category location"
+    );
     res.status(200).json(histories);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-// get single history by ID
-export const getHistoryById = async (req, res) => {
+const getHistoriesByRestaurantId = async (req, res) => {
   try {
-    const history = await RestroHistory.findById(req.params.id);
+    const { restaurantId } = req.params;
+    const histories = await RestroHistory.find({
+      restaurant: restaurantId,
+    }).populate("restaurant", "name category location");
+
+    if (!histories.length) {
+      return res
+        .status(404)
+        .json({ message: "No history found for this restaurant" });
+    }
+
+    res.status(200).json(histories);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const getHistoryById = async (req, res) => {
+  try {
+    const history = await RestroHistory.findById(req.params.id).populate(
+      "restaurant",
+      "name category"
+    );
     if (!history) return res.status(404).json({ message: "History not found" });
     res.status(200).json(history);
   } catch (error) {
@@ -41,14 +94,20 @@ export const getHistoryById = async (req, res) => {
   }
 };
 
-// delete history by ID
-export const deleteHistory = async (req, res) => {
+const deleteHistory = async (req, res) => {
   try {
     const history = await RestroHistory.findByIdAndDelete(req.params.id);
     if (!history) return res.status(404).json({ message: "History not found" });
-
     res.status(200).json({ message: "History deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+};
+
+module.exports = {
+  createHistory,
+  getAllHistories,
+  getHistoriesByRestaurantId,
+  getHistoryById,
+  deleteHistory,
 };

@@ -1,7 +1,12 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 const restroHistorySchema = new mongoose.Schema(
   {
+    restaurant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Restaurant",
+      required: true,
+    },
     name: { type: String, required: true },
     rating: { type: Number, default: 0 },
     costForTwo: { type: String },
@@ -9,13 +14,12 @@ const restroHistorySchema = new mongoose.Schema(
     location: { type: String, required: true },
     timing: { type: String },
     offers: [String],
-    foodImages: [String],
-    menuImages: [String],
+    foodImages: [String], // will store Cloudinary URLs
+    menuImages: [String], // will store Cloudinary URLs
     facilities: [String],
+    historyText: { type: String },
   },
   { timestamps: true }
 );
 
-const RestroHistory = mongoose.model("RestroHistory", restroHistorySchema);
-
-export default RestroHistory;
+module.exports = mongoose.model("RestroHistory", restroHistorySchema);

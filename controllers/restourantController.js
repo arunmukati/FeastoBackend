@@ -40,6 +40,11 @@ exports.createrestourent = async (req, res) => {
       ratingCount: parseInt(req.body.ratingCount) || 0,
       featured: req.body.featured === "true",
       tags: req.body.tags ? req.body.tags.split(",") : [],
+
+      createdBy: req.user.id,
+
+      // 👇 Convert incoming items to ObjectId array
+items: req.body.items ? req.body.items.split(",") : [],
     });
 
     await restaurant.save();
@@ -56,18 +61,38 @@ exports.createrestourent = async (req, res) => {
   }
 };
 
+
+// Get restaurant by name
+exports.getRestaurantByName = async (req, res) => {
+  try {
+    const { name } = req.params;
+
+    const restaurant = await restaurantModel.findOne({
+      name: { $regex: new RegExp("^" + name + "$", "i") }, // case-insensitive
+    });
+
+    if (!restaurant) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
+    res.status(200).json({
+      message: "Restaurant fetched successfully",
+      data: restaurant,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 // all restaurants get
 exports.getAllRestaurants = async (req, res) => {
   try {
-    const restaurants = await restaurantModel.find(); 
-    res.status(200).json({
-      message: "All restaurants fetched successfully",
-      data: restaurants,
-    });
-  } catch (error) {
+    const restaurants = await restaurantModel.find().populate("items");
+    res.status(200).json(restaurants);
+  } catch (err) {
     res.status(500).json({
-      message: "Failed to fetch restaurants",
-      error: error.message,
+      message: "Server error",
+      error: err.message,
     });
   }
 };
@@ -75,38 +100,83 @@ exports.getAllRestaurants = async (req, res) => {
 // get by id
 exports.getRestaurantById = async (req, res) => {
   try {
-    const restaurant = await restaurantModel.findById(req.params.id);
-    if (!restaurant) return res.status(404).json({ message: "Not found" });
+    const restaurant = await restaurantModel
+      .findById(req.params.id)
+      .populate("items");
+
+    if (!restaurant) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
     res.status(200).json(restaurant);
   } catch (err) {
-    res.status(500).json({ message: "Error fetching", error: err.message });
+    res.status(500).json({
+      message: "Server error",
+      error: err.message,
+    });
   }
 };
-
 // update
 exports.updateRestaurant = async (req, res) => {
   try {
-    const updated = await restaurantModel.findByIdAndUpdate(
+    let updateData = { ...req.body };
+
+    // If new images are uploaded
+    if (req.files && req.files.length > 0) {
+      updateData.images = req.files.map((file) => file.path);
+    }
+
+    if (req.body.offers) {
+      updateData.offers = req.body.offers.split(",");
+    }
+    if (req.body.popularDishes) {
+      updateData.popularDishes = req.body.popularDishes.split(",");
+    }
+    if (req.body.tags) {
+      updateData.tags = req.body.tags.split(",");
+    }
+    if (req.body.items) {
+      updateData.items = req.body.items.split(",");
+    }
+
+    const restaurant = await restaurantModel.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       { new: true }
     );
-    if (!updated) return res.status(404).json({ message: "Not found" });
-    res
-      .status(200)
-      .json({ message: "Restaurant updated", restaurant: updated });
+
+    if (!restaurant) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
+    res.status(200).json({
+      message: "Restaurant updated successfully",
+      restaurant,
+    });
   } catch (err) {
-    res.status(500).json({ message: "Error updating", error: err.message });
+    res.status(500).json({
+      message: "Server error",
+      error: err.message,
+    });
   }
 };
 
 // for delete
 exports.deleteRestaurant = async (req, res) => {
   try {
-    const deleted = await restaurantModel.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ message: "Not found" });
-    res.status(200).json({ message: "Restaurant deleted successfully" });
+    const restaurant = await restaurantModel.findByIdAndDelete(req.params.id);
+
+    if (!restaurant) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
+    res.status(200).json({
+      message: "Restaurant deleted successfully",
+    });
   } catch (err) {
-    res.status(500).json({ message: "Error deleting", error: err.message });
+    res.status(500).json({
+      message: "Server error",
+      error: err.message,
+    });
   }
 };

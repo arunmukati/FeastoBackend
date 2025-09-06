@@ -32,6 +32,21 @@ const restaurantSchema = new mongoose.Schema(
     ratingCount: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
     tags: [{ type: String }],
+
+    // 👇 Track owner of the restaurant
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    // 👇 New field to store item IDs
+    items: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Item", // your Item model name
+      },
+    ],
   },
   { timestamps: true }
 );

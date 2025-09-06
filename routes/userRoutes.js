@@ -3,10 +3,11 @@ const router = express.Router();
 const userController = require("../controllers/userController");
 const emailOtpController = require("../controllers/emailOtpController")
 const otpSendNum = require("../controllers/otpSendNum");
+const { verifyToken, checkRole } = require("../middlewares/authMiddleware");
 
 
 router.post("/userCreate", userController.createUser);
-router.get("/getalluser", userController.getallUser)
+router.get("/getalluser", verifyToken, checkRole(["admin","owner"]), userController.getallUser)
 
 //login
 router.post("/login", userController.login)

@@ -59,7 +59,6 @@ exports.login = async (req, res) => {
       });
     }
 
-
     const exituser = await User.findOne({ email });
     if (!exituser) {
       return res.status(404).json({
@@ -83,7 +82,7 @@ exports.login = async (req, res) => {
         role: exituser.role,
       },
       process.env.SECRET_KEY,
-      { expiresIn: "2h" }
+      { expiresIn: "30m" }
     );
 
     // Set cookie

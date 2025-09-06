@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const dishesController = require("../controllers/dishesController");
-const parser = require("../config/CloudinaryMulter");
+const parser = require("../config/CloudinaryMulter")
 
 
 router.post(

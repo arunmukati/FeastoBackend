@@ -10,6 +10,7 @@ const uploadRoute = require("./routes/upload");
 const restaurantRoute = require("./routes/restourantRoute");
 const deliveyboyDashboardRoutes = require("./routes/deliveyboyDashboardRoutes");
 const restrohistoryRoutes = require("./routes/restrohistoryRoutes");
+const dishCollectionRoutes = require("./routes/dishCollectionRoutes")
 // Database connection
 const connectDB = require("./config/db");
 
@@ -23,12 +24,7 @@ const PORT = process.env.PORT || 5000;
 connectDB();
 
 // Middleware
-// app.use(
-//   cors({
-//     origin: process.env.FRONT_END_URL || "*", // Allow frontend URL or all
-//     credentials: true, // Allow cookies
-//   })
-// );
+
 
 app.use(
   cors({
@@ -47,7 +43,8 @@ app.use("/v1/api/user", userRoute);
 app.use("/v1/api/dish", dishsRoutes);
 app.use("/v1/api/restro", restaurantRoute);
 app.use("/v1/api/deliveryboy", deliveyboyDashboardRoutes);
-app.use('/v1/api/restrohistory', restrohistoryRoutes)
+app.use('/v1/api/restrohistory', restrohistoryRoutes);
+app.use("/v1/api/items",dishCollectionRoutes);
 
 // Default route
 app.get("/", (req, res) => {
