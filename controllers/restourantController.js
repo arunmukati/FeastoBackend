@@ -1,5 +1,6 @@
 const restaurantModel = require("../models/restourentmodel");
 
+// Create restaurant
 exports.createrestourent = async (req, res) => {
   try {
     let images = [];
@@ -9,7 +10,7 @@ exports.createrestourent = async (req, res) => {
 
     const restaurant = new restaurantModel({
       name: req.body.name,
-      images: images,
+      images,
       description: req.body.description || "",
       location: {
         address: req.body.address,
@@ -40,11 +41,9 @@ exports.createrestourent = async (req, res) => {
       ratingCount: parseInt(req.body.ratingCount) || 0,
       featured: req.body.featured === "true",
       tags: req.body.tags ? req.body.tags.split(",") : [],
-
+      items: req.body.items ? req.body.items.split(",") : [],
       createdBy: req.user.id,
-
-      // 👇 Convert incoming items to ObjectId array
-items: req.body.items ? req.body.items.split(",") : [],
+      isPublic: req.body.isPublic === "true",
     });
 
     await restaurant.save();
@@ -61,14 +60,12 @@ items: req.body.items ? req.body.items.split(",") : [],
   }
 };
 
-
-// Get restaurant by name
+// Get by name
 exports.getRestaurantByName = async (req, res) => {
   try {
     const { name } = req.params;
-
     const restaurant = await restaurantModel.findOne({
-      name: { $regex: new RegExp("^" + name + "$", "i") }, // case-insensitive
+      name: { $regex: new RegExp("^" + name + "$", "i") },
     });
 
     if (!restaurant) {
@@ -84,20 +81,29 @@ exports.getRestaurantByName = async (req, res) => {
   }
 };
 
-// all restaurants get
+// Owner-specific restaurants
 exports.getAllRestaurants = async (req, res) => {
   try {
-    const restaurants = await restaurantModel.find().populate("items");
+    const restaurants = await restaurantModel
+      .find({ createdBy: req.user.id })
+      .populate("items");
     res.status(200).json(restaurants);
   } catch (err) {
-    res.status(500).json({
-      message: "Server error",
-      error: err.message,
-    });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };
 
-// get by id
+// Public - all restaurants
+exports.getAllUsersRestaurants = async (req, res) => {
+  try {
+    const restaurants = await restaurantModel.find().populate("items");
+    res.json(restaurants);
+  } catch (err) {
+    res.status(500).json({ message: "Server error", error: err.message });
+  }
+};``
+
+// Get by ID
 exports.getRestaurantById = async (req, res) => {
   try {
     const restaurant = await restaurantModel
@@ -110,34 +116,23 @@ exports.getRestaurantById = async (req, res) => {
 
     res.status(200).json(restaurant);
   } catch (err) {
-    res.status(500).json({
-      message: "Server error",
-      error: err.message,
-    });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };
-// update
+
+// Update
 exports.updateRestaurant = async (req, res) => {
   try {
     let updateData = { ...req.body };
 
-    // If new images are uploaded
     if (req.files && req.files.length > 0) {
       updateData.images = req.files.map((file) => file.path);
     }
-
-    if (req.body.offers) {
-      updateData.offers = req.body.offers.split(",");
-    }
-    if (req.body.popularDishes) {
+    if (req.body.offers) updateData.offers = req.body.offers.split(",");
+    if (req.body.popularDishes)
       updateData.popularDishes = req.body.popularDishes.split(",");
-    }
-    if (req.body.tags) {
-      updateData.tags = req.body.tags.split(",");
-    }
-    if (req.body.items) {
-      updateData.items = req.body.items.split(",");
-    }
+    if (req.body.tags) updateData.tags = req.body.tags.split(",");
+    if (req.body.items) updateData.items = req.body.items.split(",");
 
     const restaurant = await restaurantModel.findByIdAndUpdate(
       req.params.id,
@@ -154,14 +149,11 @@ exports.updateRestaurant = async (req, res) => {
       restaurant,
     });
   } catch (err) {
-    res.status(500).json({
-      message: "Server error",
-      error: err.message,
-    });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };
 
-// for delete
+// Delete
 exports.deleteRestaurant = async (req, res) => {
   try {
     const restaurant = await restaurantModel.findByIdAndDelete(req.params.id);
@@ -174,9 +166,6 @@ exports.deleteRestaurant = async (req, res) => {
       message: "Restaurant deleted successfully",
     });
   } catch (err) {
-    res.status(500).json({
-      message: "Server error",
-      error: err.message,
-    });
+    res.status(500).json({ message: "Server error", error: err.message });
   }
 };

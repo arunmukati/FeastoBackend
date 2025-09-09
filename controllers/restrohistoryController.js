@@ -62,12 +62,16 @@ const getAllHistories = async (req, res) => {
   }
 };
 
+
+
+// Get the latest history for a specific restaurant
 const getHistoriesByRestaurantId = async (req, res) => {
   try {
-    const { restaurantId } = req.params;
-    const histories = await RestroHistory.find({
-      restaurant: restaurantId,
-    }).populate("restaurant", "name category location");
+    const { restaurantId } = req.params; // params instead of query
+
+    const histories = await RestroHistory.find({ restaurant: restaurantId })
+      .sort({ createdAt: -1 })
+      .populate("restaurant", "name category location");
 
     if (!histories.length) {
       return res
@@ -81,18 +85,21 @@ const getHistoriesByRestaurantId = async (req, res) => {
   }
 };
 
-const getHistoryById = async (req, res) => {
-  try {
-    const history = await RestroHistory.findById(req.params.id).populate(
-      "restaurant",
-      "name category"
-    );
-    if (!history) return res.status(404).json({ message: "History not found" });
-    res.status(200).json(history);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+
+
+
+// const getHistoryById = async (req, res) => {
+//   try {
+//     const history = await RestroHistory.findById(req.params.id).populate(
+//       "restaurant",
+//       "name category"
+//     );
+//     if (!history) return res.status(404).json({ message: "History not found" });
+//     res.status(200).json(history);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
 
 const deleteHistory = async (req, res) => {
   try {
@@ -108,6 +115,6 @@ module.exports = {
   createHistory,
   getAllHistories,
   getHistoriesByRestaurantId,
-  getHistoryById,
+  // getHistoryById,
   deleteHistory,
 };

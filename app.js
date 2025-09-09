@@ -7,7 +7,7 @@ const cookieParser = require("cookie-parser");
 const userRoute = require("./routes/userRoutes");
 const dishsRoutes = require("./routes/dishesRoute");
 const uploadRoute = require("./routes/upload");
-const restaurantRoute = require("./routes/restourantRoute");
+const restaurantRoutes = require("./routes/restourantRoute");
 const deliveyboyDashboardRoutes = require("./routes/deliveyboyDashboardRoutes");
 const restrohistoryRoutes = require("./routes/restrohistoryRoutes");
 const dishCollectionRoutes = require("./routes/dishCollectionRoutes")
@@ -26,6 +26,10 @@ connectDB();
 // Middleware
 
 
+
+app.use(cookieParser());
+app.use(express.json()); // Parse JSON requests
+app.use(express.urlencoded({ extended: true })); // Parse URL-encoded data
 app.use(
   cors({
     origin: [process.env.FRONT_END_URL], // replace with your frontend domain
@@ -33,15 +37,11 @@ app.use(
     credentials: true,
   })
 );
-app.use(cookieParser());
-app.use(express.json()); // Parse JSON requests
-app.use(express.urlencoded({ extended: true })); // Parse URL-encoded data
-
 // API Routes
 app.use("/v1/api/upload", uploadRoute);
 app.use("/v1/api/user", userRoute);
 app.use("/v1/api/dish", dishsRoutes);
-app.use("/v1/api/restro", restaurantRoute);
+app.use("/api/v1/restro", restaurantRoutes);
 app.use("/v1/api/deliveryboy", deliveyboyDashboardRoutes);
 app.use('/v1/api/restrohistory', restrohistoryRoutes);
 app.use("/v1/api/items",dishCollectionRoutes);
@@ -55,3 +55,4 @@ app.get("/", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+

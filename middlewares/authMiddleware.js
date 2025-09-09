@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 exports.verifyToken = (req, res, next) => {
   try {
     const token =
-      req.cookies.token || req.headers["authorization"]?.split(" ")[1];
+      req.cookies?.token || req.headers["authorization"]?.split(" ")[1];
 
     if (!token) {
       return res.status(401).json({
@@ -21,7 +21,8 @@ exports.verifyToken = (req, res, next) => {
         });
       }
 
-      req.user = decoded; // attach user info to request
+      // decoded should contain { id, role }
+      req.user = decoded;
       next();
     });
   } catch (err) {

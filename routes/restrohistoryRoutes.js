@@ -16,20 +16,27 @@ router.post(
   restroHistoryController.createHistory
 );
 
-// Get all histories
-router.get("/all-history", restroHistoryController.getAllHistories);
-
-// Get histories of a specific restaurant
 router.get(
-  "/restaurant/:restaurantId",
+  "/all-get-history/:restaurantId",
   restroHistoryController.getHistoriesByRestaurantId
 );
 
+
+
+// Get histories of a specific restaurant
+// router.get(
+//   "/restaurant/:restaurantId",
+//   restroHistoryController.getHistoriesByRestaurantId
+// );
+
 // Get single history by historyId
-router.get(
-  "/single-restro-history/:id",
-  restroHistoryController.getHistoryById
-);
+
+// router.get(
+//   "/single-restro-history/:id",
+//   restroHistoryController.getHistoryById
+// );
+
+
 
 // Delete history by historyId
 router.delete(

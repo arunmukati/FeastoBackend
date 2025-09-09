@@ -39,7 +39,10 @@ const restaurantSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-
+    isPublic: {
+      type: Boolean,
+      default: false, // private by default
+    },
     // 👇 New field to store item IDs
     items: [
       {
