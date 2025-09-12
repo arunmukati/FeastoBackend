@@ -33,7 +33,7 @@ app.use(express.urlencoded({ extended: true })); // Parse URL-encoded data
 app.use(
   cors({
     origin: [process.env.FRONT_END_URL], // replace with your frontend domain
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "DELETE","PATCH"],
     credentials: true,
   })
 );
