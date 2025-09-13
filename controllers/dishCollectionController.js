@@ -78,29 +78,46 @@ export const getAllItems = async (req, res) => {
 };
 
 // GET single item by ID
+// controllers/dishCollectionController.js
+
+// ✅ Get single item by ID
+// GET single item
 export const getItemById = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid Item ID" });
-    }
-
-    const item = await Item.findById(id);
-
+    const item = await Item.findById(req.params.id);
     if (!item) {
       return res
         .status(404)
         .json({ success: false, message: "Item not found" });
     }
-
     res.status(200).json({ success: true, item });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error", error });
+  }
+};
+
+// Get all items for a specific restaurant
+export const getItemsByRestaurant = async (req, res) => {
+  try {
+    const { restaurantId } = req.params;
+
+    // find restaurant and populate items
+    const restaurant = await Restaurant.findById(restaurantId).populate("items");
+
+    if (!restaurant) {
+      return res.status(404).json({ success: false, message: "Restaurant not found" });
+    }
+
+    res.status(200).json({
+      success: true,
+      count: restaurant.items.length,
+      items: restaurant.items,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 // UPDATE item
 export const updateItem = async (req, res) => {
