@@ -11,6 +11,7 @@ const restaurantRoutes = require("./routes/restourantRoute");
 const deliveyboyDashboardRoutes = require("./routes/deliveyboyDashboardRoutes");
 const restrohistoryRoutes = require("./routes/restrohistoryRoutes");
 const dishCollectionRoutes = require("./routes/dishCollectionRoutes")
+const orderRoutes = require('./routes/orderRoutes')
 // Database connection
 const connectDB = require("./config/db");
 
@@ -45,6 +46,7 @@ app.use("/api/v1/restro", restaurantRoutes);
 app.use("/v1/api/deliveryboy", deliveyboyDashboardRoutes);
 app.use('/v1/api/restrohistory', restrohistoryRoutes);
 app.use("/v1/api/items",dishCollectionRoutes);
+app.use("/v1/api/orders", orderRoutes)
 
 // Default route
 app.get("/", (req, res) => {
