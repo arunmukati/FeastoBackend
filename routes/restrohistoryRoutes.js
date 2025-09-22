@@ -24,10 +24,10 @@ router.get(
 
 
 // Get histories of a specific restaurant
-// router.get(
-//   "/restaurant/:restaurantId",
-//   restroHistoryController.getHistoriesByRestaurantId
-// );
+router.get(
+  "/restaurant/:restaurantId",
+  restroHistoryController.getHistoriesByRestaurantId
+);
 
 // Get single history by historyId
 

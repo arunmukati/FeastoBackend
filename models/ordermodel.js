@@ -59,10 +59,27 @@ const orderSchema = new mongoose.Schema(
       ],
       default: "Pending",
     },
+    userConfirmation: {
+      type: String,
+      enum: ["Pending", "Confirmed", "Cancelled"],
+      default: "Pending",
+    },
+    // NEW FIELD for storing reason/details when user cancels
+    userCancellationReason: {
+      type: String,
+      default: null,
+    },
+
+    address: {
+      street: { type: String, required: true },
+      city: { type: String, required: true },
+      state: { type: String, required: true },
+      zip: { type: String, required: true },
+      phone: { type: String, required: true },
+    },
   },
   { timestamps: true }
 );
 
 const Order = mongoose.model("Order", orderSchema);
-
 module.exports = Order;

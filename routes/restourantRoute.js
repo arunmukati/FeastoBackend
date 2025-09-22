@@ -8,7 +8,7 @@ const { verifyToken, checkRole } = require("../middlewares/authMiddleware.js");
 router.post(
   "/create-restaurant",
   verifyToken,
-  checkRole(["owner"]),
+  checkRole(["admin" , "owner"]),
   parser.array("images", 5),
   restaurantController.createrestourent
 );
@@ -20,7 +20,7 @@ router.get("/byname/:name", restaurantController.getRestaurantByName);
 router.get(
   "/allrestro",
   verifyToken,
-  checkRole(["owner"]),
+  checkRole(["admin","owner"]) ,
   restaurantController.getAllRestaurants
 );
 
