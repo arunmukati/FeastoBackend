@@ -20,7 +20,7 @@ router.put("/update-order/:id", orderController.updateOrderStatus);
 router.get("/restaurant/:restaurantId",verifyToken, orderController.getOrdersByRestaurant);
 
 // get order by userId
-router.get("/user/:userId",verifyToken, orderController.getOrdersByUser);
+router.get("/user/all-order",verifyToken, orderController.getOrdersByUser);
 
 // delete order
 router.delete("/delete/:id",verifyToken, orderController.deleteOrder);
