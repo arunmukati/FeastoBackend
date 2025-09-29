@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const dishesController = require("../controllers/dishesController");
 const parser = require("../config/CloudinaryMulter")
-
+const { verifyToken } = require("../middlewares/authMiddleware");
 
 router.post(
   "/create-dish",
@@ -11,9 +11,9 @@ router.post(
 );
 
 router.get("/all-dishes", dishesController.getDishes);
-router.delete("/delete-dish/:id", dishesController.deleteDish);
+router.delete("/delete-dish/:id",verifyToken, dishesController.deleteDish);
 router.put(
-  "/update-dish/:id",
+  "/update-dish/:id", verifyToken,
   parser.single("imagedish"),
   dishesController.updateDish
 );

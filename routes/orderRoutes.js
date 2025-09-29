@@ -23,7 +23,7 @@ router.get("/restaurant/:restaurantId",verifyToken, orderController.getOrdersByR
 router.get("/user/:userId",verifyToken, orderController.getOrdersByUser);
 
 // delete order
-router.delete("/delete/:id", orderController.deleteOrder);
+router.delete("/delete/:id",verifyToken, orderController.deleteOrder);
 
 // PATCH request to update user confirmation
 router.put(

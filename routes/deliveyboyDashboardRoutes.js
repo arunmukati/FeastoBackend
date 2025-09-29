@@ -5,8 +5,9 @@ const {
   getProfile,
   upsertProfile,
 } = require("../controllers/deliveryboyDashboardController");
+const { verifyToken } = require("../middlewares/authMiddleware");
 
-router.get("/getAllProfile", getProfile);
+router.get("/getAllProfile",verifyToken, getProfile);
 router.post("/userProfile", upload.single("image"), upsertProfile);
 
 module.exports = router;
