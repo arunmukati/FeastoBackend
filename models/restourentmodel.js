@@ -28,7 +28,7 @@ const restaurantSchema = new mongoose.Schema(
     isPureVeg: { type: Boolean, default: false },
     isOpen: { type: Boolean, default: true },
     isClose: { type: Boolean, default: false },
-    popularDishes: [{ type: mongoose.Schema.Types.ObjectId, ref: "Dish" }],
+    popularDishesimages: [{ type: String }],
     ratingCount: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
     tags: [{ type: String }],

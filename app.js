@@ -12,8 +12,13 @@ const deliveyboyDashboardRoutes = require("./routes/deliveyboyDashboardRoutes");
 const restrohistoryRoutes = require("./routes/restrohistoryRoutes");
 const dishCollectionRoutes = require("./routes/dishCollectionRoutes")
 const orderRoutes = require('./routes/orderRoutes')
+const paymentRoutes = require("./routes/paymentRoutes");
+const itemSearchRoutes = require('./routes/itemSearchdishroutes')
+const cartRoutes = require('./routes/cartRoutes')
+// import It
 // Database connection
 const connectDB = require("./config/db");
+const itemSearchdishModel = require("./models/itemSearchdishModel");
 
 // Load environment variables
 dotenv.config();
@@ -47,6 +52,10 @@ app.use("/v1/api/deliveryboy", deliveyboyDashboardRoutes);
 app.use('/v1/api/restrohistory', restrohistoryRoutes);
 app.use("/v1/api/items",dishCollectionRoutes);
 app.use("/v1/api/orders", orderRoutes)
+app.use("/api/payment", paymentRoutes);
+app.use("/v1/api/searchitem", itemSearchRoutes );
+app.use("/v1/api/cart", cartRoutes)
+
 
 // Default route
 app.get("/", (req, res) => {

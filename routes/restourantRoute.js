@@ -8,9 +8,12 @@ const { verifyToken, checkRole } = require("../middlewares/authMiddleware.js");
 router.post(
   "/create-restaurant",
   verifyToken,
-  checkRole(["admin" , "owner"]),
-  parser.array("images", 5),
-  restaurantController.createrestourent
+  checkRole(["admin", "owner"]),
+  parser.fields([
+    { name: "images", maxCount: 5 }, // Restaurant images
+    { name: "popularDishes", maxCount: 10 }, // Popular dish images
+  ]),
+  restaurantController.createRestaurant
 );
 
 // Public - search by name
