@@ -101,13 +101,13 @@ exports.login = async (req, res) => {
       process.env.SECRET_KEY,
       { expiresIn: "30m" }
     );
+    const isProduction = true;
 
-    // Set cookie
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "strict",
-      maxAge: 2 * 60 * 60 * 1000,
+      secure: isProduction, // true in production (HTTPS), false locally
+      sameSite: isProduction ? "none" : "lax", // for cross-origin (if frontend is separate)
+      maxAge: 2 * 60 * 60 * 1000, // 2 hours
     });
 
     res.status(200).json({
@@ -138,7 +138,7 @@ exports.deleteUser = async (req, res) => {
     const deletedUser = await User.findByIdAndDelete(id);
 
     if (!deletedUser) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         message: "User not found",
         status: "failed",
       });
@@ -207,4 +207,3 @@ exports.updateUserRole = async (req, res) => {
     });
   }
 };
-
