@@ -1,10 +1,8 @@
-import Item from "../models/DishCollection.js";
-import mongoose from "mongoose";
+const Item = require("../models/DishCollection.js");
+const mongoose = require("mongoose");
+const Restaurant = require("../models/restourentmodel.js");
 
-// CREATE dish
-import Restaurant from "../models/restourentmodel.js";
-
-export const createItem = async (req, res) => {
+exports.createItem = async (req, res) => {
   try {
     const { restaurantId } = req.params; // get restaurant id from URL
 
@@ -68,7 +66,7 @@ export const createItem = async (req, res) => {
 };
 
 // GET all items
-export const getAllItems = async (req, res) => {
+exports.getAllItems = async (req, res) => {
   try {
     const items = await Item.find();
     res.status(200).json({ success: true, count: items.length, items });
@@ -82,7 +80,7 @@ export const getAllItems = async (req, res) => {
 
 // ✅ Get single item by ID
 // GET single item
-export const getItemById = async (req, res) => {
+exports.getItemById = async (req, res) => {
   try {
     const item = await Item.findById(req.params.id);
     if (!item) {
@@ -97,7 +95,7 @@ export const getItemById = async (req, res) => {
 };
 
 // Get all items for a specific restaurant
-export const getItemsByRestaurant = async (req, res) => {
+exports.getItemsByRestaurant = async (req, res) => {
   try {
     const { restaurantId } = req.params;
 
@@ -120,7 +118,7 @@ export const getItemsByRestaurant = async (req, res) => {
 
 
 // UPDATE item
-export const updateItem = async (req, res) => {
+exports.updateItem = async (req, res) => {
   try {
     const { id } = req.params; // ✅ match your route param
 
@@ -150,7 +148,7 @@ export const updateItem = async (req, res) => {
 };
 
 // DELETE item
-export const deleteItem = async (req, res) => {
+exports.deleteItem = async (req, res) => {
   try {
     const { restaurantId, id } = req.params; // ✅ use id instead of itemId
 

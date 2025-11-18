@@ -26,7 +26,7 @@ router.patch(
 router.post("/login", userController.login)
 
 //otp sendgrid email
-router.post("/sendemail", emailOtpController.sendEmail)
+// router.post("/sendemail", emailOtpController.sendEmail)
 
 //otp twilio number
 router.post("/sendotp", otpSendNum.sendNumOtp)
